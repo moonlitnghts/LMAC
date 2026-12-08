@@ -148,6 +148,7 @@ img{max-width:100%}
 /* Form states, honeypot, hidden attribute */
 [hidden]{display:none!important}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cf-turnstile{margin-top:8px}
 .form-note.error{color:#9a3b2e}
 .form-success:focus{outline:none}
 .contact-card .contact-direct a{color:var(--green);border-bottom:1px solid var(--bronze)}

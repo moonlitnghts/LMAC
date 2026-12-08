@@ -88,6 +88,12 @@
       return;
     }
 
+    // Spam check: Cloudflare Turnstile adds this token to the form automatically.
+    if (!data.get("cf-turnstile-response")) {
+      setNote(`Please wait a moment for the security check to finish, then try again. If it keeps happening, email us at ${email}.`, true);
+      return;
+    }
+
     button.disabled = true;
     setNote("Sending…");
     try {
@@ -104,6 +110,7 @@
     } catch (error) {
       setNote(`That didn't send. Please try again, or email us at ${email}.`, true);
       button.disabled = false;
+      if (window.turnstile) window.turnstile.reset(); // each token works once
     }
   });
 })();

@@ -37,6 +37,7 @@ Designed by Alex, built using with lightweight, modern web technologies, the sit
 - Mobile-friendly navigation.
 - Contact form connected to Google Apps Script.
 - Automated inquiry notifications and Google Sheets storage.
+- Spam protection on the contact form: hidden honeypot field plus Cloudflare Turnstile, verified in Google Apps Script.
 - Search engine optimization (SEO) and structured data.
 - Custom domain with HTTPS.
 - Custom 404 error page.
