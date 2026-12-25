@@ -34,39 +34,68 @@
   document.body.append(layer, note);
   const fade = setTimeout(() => { note.style.opacity = "0"; }, 8000);
 
-  let frame = 0;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const ctx = canvas.getContext("2d");
-    let w, h, flakes;
-    const resize = () => {
-      w = canvas.width = innerWidth;
-      h = canvas.height = innerHeight;
-      flakes = Array.from({ length: Math.min(110, Math.round(w / 12)) }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        r: 1 + Math.random() * 2.2, s: 0.25 + Math.random() * 0.7, p: Math.random() * 6.3
-      }));
-    };
+  // Snow. Gentler for visitors who ask for reduced motion, and anyone can switch it off.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ctx = canvas.getContext("2d");
+  // Draw one soft flake once and reuse it: much faster on phones than blurring each frame.
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 32;
+  const sc = sprite.getContext("2d");
+  const glow = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
+  glow.addColorStop(0, "rgba(255,255,255,1)");
+  glow.addColorStop(0.45, "rgba(255,255,255,.95)");
+  glow.addColorStop(0.65, "rgba(95,120,145,.45)");
+  glow.addColorStop(1, "rgba(95,120,145,0)");
+  sc.fillStyle = glow;
+  sc.fillRect(0, 0, 32, 32);
+
+  let frame = 0, last = 0, w = 0, h = 0, flakes = [];
+  const resize = () => {
+    const newWidth = canvas.clientWidth !== w;
+    w = canvas.width = canvas.clientWidth;
+    h = canvas.height = canvas.clientHeight;
+    // Phone address bars change only the height, so keep the same flakes then.
+    if (!newWidth) return;
+    const n = Math.round(Math.min(180, w / 9) * (calm ? 0.5 : 1));
+    flakes = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: 1.8 + Math.random() * 2.8, s: 0.4 + Math.random() * 0.7, p: Math.random() * 6.3
+    }));
+  };
+  const draw = (now) => {
+    // Move by elapsed time so the speed stays even if frames are dropped.
+    const step = Math.min((now - (last || now)) / 16.7, 3) * (calm ? 0.5 : 1);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const f of flakes) {
+      f.y += f.s * step; f.p += 0.01 * step; f.x += Math.sin(f.p) * 0.3 * step;
+      if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+      ctx.drawImage(sprite, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+    }
+    frame = requestAnimationFrame(draw);
+  };
+
+  const stop = document.createElement("button");
+  stop.type = "button";
+  stop.textContent = "Stop snow";
+  stop.style.cssText = "position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:9999;background:#263a32cc;color:#fbf6ea;border:0;border-radius:999px;padding:6px 12px;font:12px 'DM Sans',sans-serif;cursor:pointer";
+  stop.onclick = () => { cancelAnimationFrame(frame); canvas.remove(); stop.remove(); };
+
+  const start = () => {
+    if (!layer.isConnected) return;
     resize();
     addEventListener("resize", resize);
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,.85)";
-      ctx.shadowColor = "rgba(60,80,100,.45)";
-      ctx.shadowBlur = 3;
-      for (const f of flakes) {
-        f.y += f.s; f.p += 0.01; f.x += Math.sin(f.p) * 0.3;
-        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.3); ctx.fill();
-      }
-      frame = requestAnimationFrame(draw);
-    };
-    draw();
-  }
+    document.body.appendChild(stop);
+    frame = requestAnimationFrame(draw);
+  };
+  // Wait for the photos to load first so the snow starts smoothly.
+  if (document.readyState === "complete") start();
+  else addEventListener("load", start, { once: true });
 
   // Remove it from pages left open past midnight.
   const watch = setInterval(() => {
     if (isDay()) return;
     cancelAnimationFrame(frame); clearInterval(watch); clearTimeout(fade);
-    layer.remove(); note.remove();
+    layer.remove(); note.remove(); stop.remove();
   }, 60000);
 })();
