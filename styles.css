@@ -268,3 +268,20 @@ img{max-width:100%}
   .intro-image{height:auto;margin:0}
   .intro-image img{display:block;width:min(100%,860px);height:auto;margin:0 auto;object-fit:contain}
 }
+
+/* Header logo (no tagline) */
+.header .brand-logo{width:auto;height:72px;max-width:100%;max-height:none;object-fit:contain}
+@media(max-width:900px){.header .brand-logo{width:auto;height:64px;max-height:none}}
+@media(max-width:650px){.header .brand-logo{width:auto;height:56px;max-height:none}}
+
+/* Logo intro on the home page */
+.splash{display:none}
+.splash-on .splash{display:block}
+.splash-veil{position:fixed;inset:0;z-index:29;background:#121916b3}
+.splash-logo{position:fixed;z-index:40;left:50%;top:44%;width:min(76vw,460px);transform:translate(-50%,-50%);transform-origin:0 0;opacity:0}
+.splash-logo img{height:auto;object-fit:contain}
+.splash-dark{position:absolute;top:0;left:0;opacity:0}
+.splash-tagline{position:absolute;top:100%;left:0}
+.splash-on .header{opacity:0}
+.splash-on .header .brand-logo{visibility:hidden}
+.splash-on .hero-content.fade-in{opacity:0;transform:translateY(22px)}
