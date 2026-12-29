@@ -285,3 +285,10 @@ img{max-width:100%}
 .splash-on .header{opacity:0}
 .splash-on .header .brand-logo{visibility:hidden}
 .splash-on .hero-content.fade-in{opacity:0;transform:translateY(22px)}
+
+/* About illustration without figures: let the box follow the shorter artwork */
+.intro-image,.intro-image img{height:auto}
+
+/* Gallery page main headings: same look as the section headings */
+.gallery-head h1{margin:0;font:clamp(39px,5.2vw,70px)/1.08 var(--serif);letter-spacing:-.025em}
+@media(max-width:650px){.gallery-head h1{font-size:clamp(38px,10vw,54px)}}
