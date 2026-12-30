@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://lmaccustoms.com/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://lmaccustoms.com/interior.html</loc>
@@ -19,5 +19,9 @@
   <url>
     <loc>https://lmaccustoms.com/framing.html</loc>
     <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://lmaccustoms.com/apply.html</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
 </urlset>
