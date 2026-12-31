@@ -49,6 +49,8 @@ button{margin:28px 0 12px;min-height:54px;padding:0 32px;font:600 17px "DM Sans"
 <li>This application is not a job offer or a contract. If hired, my employment is at will, which means either LMAC Customs or I may end it at any time for any lawful reason.</li>
 <li>If hired, I will need to show documents proving my identity and right to work in the United States.</li></ul>
 <label class="ck" for="agree"><input type="checkbox" id="agree" name="Certification" value="Agreed" required><span>I have read and agree to the statements above.</span></label><div class="grid"><div class="f"><label for="f116">Type your full name as your signature <span class="req">Required</span></label><input id="f116" type="text" name="Signature" required></div><div class="f"><label for="f117">Today’s date <span class="req">Required</span></label><input id="f117" type="date" name="Date signed" required></div></div></section>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGmtNZUJITisbqza" data-theme="light" style="margin-top:24px"></div>
+<p class="err" id="senderr" role="alert" hidden></p>
 <button id="send" type="submit">Send application</button><p>We use your details only to consider you for work. They reach us by email through a form service, FormSubmit.</p></form></main>
 <footer class="foot"><p>LMAC Customs is an equal opportunity employer. We make hiring decisions on skills, experience and the needs of the job. We do not discriminate on the basis of race, color, sex, pregnancy, sexual orientation, gender identity, age, physical or mental disability, religion, ancestry, national origin, familial status, military or veteran status, genetic information, past workers’ compensation claims, protected whistleblower activity, or any other status protected by law.</p><p>If you need an accommodation to apply or interview, email <a href="mailto:office@lmaccustoms.com">office@lmaccustoms.com</a>.</p></footer>
 <script>(function(){
@@ -97,4 +99,41 @@ document.getElementById("app").addEventListener("formdata",function(e){
   else add(p[0],p[1]);
  });
 });
-</script></body></html>
+</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+/* Sends the application to Google Apps Script, which checks Turnstile.
+   Paste the web app URL (ends in /exec) between the quotes. If emptied, FormSubmit is used. */
+(function(){
+var URL_EXEC="https://script.google.com/macros/s/AKfycbznay72SQAG3KF6Xx_zu_aNdBgfLklStDmJXOPXDlRQ2bRBwieuqG5eDbxDikzMndvbJw/exec";
+if(!URL_EXEC)return;
+var f=document.getElementById("app"),err=document.getElementById("senderr"),b=document.getElementById("send");
+b.nextElementSibling.textContent="We use your details only to consider you for work. They reach us by email through Google.";
+function fail(msg){
+ dispatchEvent(new Event("pageshow"));
+ err.textContent=msg;err.hidden=false;
+ if(window.turnstile)window.turnstile.reset();
+}
+function read(file){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result.split(",")[1])};r.onerror=no;r.readAsDataURL(file)})}
+f.addEventListener("submit",async function(ev){
+ if(ev.defaultPrevented)return; /* the form's own checks failed */
+ ev.preventDefault();err.hidden=true;
+ var d=new FormData(f),body={fields:[],token:"",file:null},file=null;
+ if(d.get("_honey"))return;
+ d.forEach(function(v,k){
+  if(k==="cf-turnstile-response")body.token=v;
+  else if(v instanceof File){if(v.size)file=v}
+  else if(k.charAt(0)!=="_")body.fields.push([k.replace(/\u00A0/g," "),v]);
+ });
+ if(!body.token)return fail("Please wait for the security check to finish, then press Send again.");
+ body.subject=f.elements._subject.value;
+ body.email=f.elements.email.value;
+ try{
+  if(file)body.file={name:file.name,type:file.type,data:await read(file)};
+  var res=await(await fetch(URL_EXEC,{method:"POST",body:JSON.stringify(body)})).json();
+  if(!res.ok)throw new Error();
+  location.href="apply.html?sent=1";
+ }catch(e){fail("That didn't send. Please try again, or email office@lmaccustoms.com.")}
+});
+})();
+</script>
+</body></html>
